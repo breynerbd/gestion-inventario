@@ -49,7 +49,7 @@
             <p class="error-message-form">{{ errorMessageForm }}</p>
             }
 
-            <form class="supplier-form" #supplierForm="ngForm" (ngSubmit)="saveSupplier()">
+            <form class="supplier-form" #supplierForm="ngForm" (ngSubmit)="saveSupplier(supplierForm)">
 
                 <div class="form-group">
                     <label for="documentType">Tipo de documento</label>
@@ -70,7 +70,8 @@
                 <div class="form-group">
                     <label for="documentNumber">Número de documento</label>
                     <input id="documentNumber" type="text" name="documentNumber"
-                        [(ngModel)]="newSupplier.documentNumber" #documentNumber="ngModel" maxlength="20" required>
+                        [(ngModel)]="newSupplier.documentNumber" #documentNumber="ngModel" inputmode="numeric"
+                           pattern="^[0-9]+$" maxlength="20" required>
 
                     @if (documentNumber.invalid && documentNumber.touched) {
                         @if (documentNumber.errors?.["required"]) {
@@ -78,6 +79,9 @@
                         }
                         @if (documentNumber.errors?.["maxlength"]) {
                             <small class="validation-message">El documento no puede superar los 20 caracteres.</small>
+                        }
+                        @if(documentNumber.errors?.["pattern"]){
+                            <small class="validation-message">El número de documento solo puede manejar dígitos</small>
                         }
                     }
                 </div>

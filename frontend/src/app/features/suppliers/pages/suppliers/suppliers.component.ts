@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 
 import { SupplierResponse } from "../../models/supplier-response";
 import { SupplierCreate } from "../../models/supplier-create";
@@ -11,6 +11,7 @@ import { lucideBan, lucideCircleCheck, lucidePencil, lucidePlus } from '@ng-icon
 import { DetailField } from "../../../../shared/models/detail-field";
 import { DetailModalComponent } from "../../../../shared/components/detail-modal/detail-modal.component";
 import { DatePipe } from "@angular/common";
+import {form} from '@angular/forms/signals';
 
 @Component({
   selector: "app-suppliers",
@@ -195,8 +196,14 @@ export class SuppliersComponent implements OnInit {
   }
 
 
-  saveSupplier(): void {
+  saveSupplier(form: NgForm): void {
     this.errorMessageForm = "";
+
+    form.control.markAllAsTouched();
+
+    if(form.invalid) {
+      return;
+    }
 
     if (
       !this.newSupplier.documentNumber.trim() ||
