@@ -42,6 +42,7 @@ export class ProductsComponent implements OnInit {
   selectedSupplierId = 0;
   selectedStatus = "";
 
+  currentStock = 0;
   currentPage: number = 0;
   pageSize: number = 10;
   totalPages: number = 0;
@@ -100,6 +101,7 @@ export class ProductsComponent implements OnInit {
     this.editingProductId = product.productId;
     this.showForm = true;
     this.errorMessage = '';
+    this.currentStock = product.currentStock;
 
     this.newProduct = {
       productName: product.productName,
@@ -336,6 +338,7 @@ export class ProductsComponent implements OnInit {
   }
 
   resetForm(): void {
+    this.currentStock = 0;
     this.newProduct = {
       productName: '',
       description: '',
