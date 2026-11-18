@@ -41,7 +41,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
               return throwError(() => error);
             }
 
-            if((error.status !== 401 && error.status !== 403) || request.url.includes("/refresh")) {
+            if(error.status !== 401 || request.url.includes("/refresh")
+              || request.url.includes('/login')
+              || request.url.includes('/register')) {
                 return throwError(() => error);
             }
 
@@ -55,11 +57,21 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
             return authService.refreshToken(refreshToken).pipe(
 
                 catchError((refreshError) => {
-                  endSession()
+                  if (authService.getAccessToken() === accessToken) {
+                    endSession();
+                  }
                   return throwError(() => refreshError);
                 }),
                 switchMap((response) => {
-                    authService.saveSession(response);
+
+                  const currentToken = authService.getAccessToken();
+
+                  if (currentToken !== accessToken
+                    && currentToken !== response.accessToken) {
+                    return throwError(() => error);
+                  }
+
+                  authService.saveSession(response);
 
                     const newRequest = request.clone({
                         setHeaders: {
