@@ -22,12 +22,14 @@ import { ProductService } from '../../../products/services/product.service';
 import { SupplierService } from '../../../suppliers/service/supplier.service';
 import { UserService } from '../../../users/services/user.service';
 import { AuthService } from '../../../auth/services/auth.service';
+import { DetailModalComponent } from '../../../../shared/components/detail-modal/detail-modal.component';
+import { DetailField } from '../../../../shared/models/detail-field';
 
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-dashboard-home',
-  imports: [CommonModule, NgIconComponent, PaginationComponent, FormsModule],
+  imports: [CommonModule, NgIconComponent, PaginationComponent, FormsModule, DetailModalComponent],
   templateUrl: './dashboard-home.component.html',
   styleUrl: './dashboard-home.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -71,6 +73,10 @@ export class DashboardHomeComponent implements AfterViewInit, OnDestroy {
   stockFilter = 0;
   stockLimit = 0;
   tableOption = "movements";
+  showProductDetails = false;
+  productDetailsLoading = false;
+  productDetailsError = '';
+  selectedProductDetails: DetailField[] = [];
 
   readonly alertPageSize = 8;
   currentAlertPage = 1;
@@ -627,5 +633,56 @@ export class DashboardHomeComponent implements AfterViewInit, OnDestroy {
   }
   canViewReports(): boolean {
     return this.authService.hasOperation('VER_REPORTES');
+  }
+
+  canViewProductDetails(): boolean {
+    return this.authService.hasOperation('LISTAR_PRODUCTOS');
+  }
+
+  viewProductDetails(productId: number): void {
+    if (this.productDetailsLoading || !this.canViewProductDetails()) {
+      return;
+    }
+
+    this.productDetailsLoading = true;
+    this.productDetailsError = '';
+    this.showProductDetails = false;
+    this.selectedProductDetails = [];
+
+    this.productService.getProductById(productId).subscribe({
+      next: product => {
+        this.selectedProductDetails = [
+          { label: 'Código', value: product.productCode },
+          { label: 'Producto', value: product.productName },
+          { label: 'Unidad de medida', value: product.unitOfMeasure },
+          { label: 'Precio de compra', value: `Q ${product.purchasePrice}` },
+          { label: 'Precio de venta', value: `Q ${product.salePrice}` },
+          { label: 'Stock actual', value: product.currentStock },
+          { label: 'Stock mínimo', value: product.minimumStock },
+          {
+            label: 'Stock máximo',
+            value: product.maximumStock ?? 'Sin límite'
+          },
+          { label: 'Estado', value: product.status },
+          {
+            label: 'Descripción',
+            value: product.description || 'Sin descripción'
+          }
+        ];
+
+        this.productDetailsLoading = false;
+        this.showProductDetails = true;
+      },
+      error: () => {
+        this.productDetailsLoading = false;
+        this.productDetailsError =
+          'No se pudo cargar el detalle del producto.';
+      }
+    });
+  }
+
+  closeProductDetails(): void {
+    this.showProductDetails = false;
+    this.selectedProductDetails = [];
   }
 }

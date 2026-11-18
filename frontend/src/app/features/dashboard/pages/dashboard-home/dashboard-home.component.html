@@ -195,6 +195,16 @@
             </div>
         </div>
 
+        @if (productDetailsLoading) {
+          <p role="status">Cargando detalle del producto...</p>
+        }
+
+        @if (productDetailsError) {
+          <p class="product-details-error" role="alert">
+            {{ productDetailsError }}
+          </p>
+        }
+
         <div class="empty-alerts">
             @for (product of paginatedLowStockProducts; track product.productId) {
             <article class="alert-card">
@@ -209,6 +219,16 @@
                     <h3>{{ product.productName }}</h3>
                     <p>Stock actual: {{ product.currentStock }}</p>
                     <p>Stock mínimo: {{ product.minimumStock }}</p>
+                    @if (canViewProductDetails()) {
+                      <button
+                        type="button"
+                        class="view-product-button"
+                        (click)="viewProductDetails(product.productId)"
+                        [disabled]="productDetailsLoading"
+                        [attr.aria-label]="'Ver detalle de ' + product.productName">
+                        Ver detalle
+                      </button>
+                    }
                 </div>
             </article>
             } @empty {
@@ -394,6 +414,12 @@
             </table>
         </div>
     </section>
+    <app-detail-modal
+      title="Detalle del producto"
+      [fields]="selectedProductDetails"
+      [visible]="showProductDetails"
+      (closed)="closeProductDetails()">
+    </app-detail-modal>
 
 </div>
 } @else {
