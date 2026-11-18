@@ -78,6 +78,11 @@ public class AuthService {
 
             throw new InactiveUserException("El usuario se encuentra INACTIVO");
         }
+
+        if (user.getRole() == null || user.getRole().getStatus() != Role.Status.ACTIVO) {
+
+            throw new InactiveUserException("El rol del usuario se encuentra inactivo");
+        }
     }
 
     private void validateActiveRole(Role role) {

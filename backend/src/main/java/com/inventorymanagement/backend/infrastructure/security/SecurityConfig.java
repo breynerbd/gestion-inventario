@@ -21,6 +21,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 import org.springframework.web.cors.CorsConfiguration;
@@ -84,6 +85,13 @@ public class SecurityConfig {
                     SessionCreationPolicy.STATELESS
                 )
             )
+
+            .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint((request, response, exception) ->
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED))
+                    .accessDeniedHandler((request, response, exception) ->
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN))
+            )
+
 
             .authorizeHttpRequests(auth -> auth
 

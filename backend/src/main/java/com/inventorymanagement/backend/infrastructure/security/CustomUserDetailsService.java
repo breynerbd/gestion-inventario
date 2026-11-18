@@ -17,6 +17,7 @@ import java.util.ArrayList;
 
 import com.inventorymanagement.backend.application.service.RolePermissionService;
 import com.inventorymanagement.backend.domain.entity.Permission;
+import com.inventorymanagement.backend.domain.entity.Role;
 
 @RequiredArgsConstructor 
 @Service
@@ -54,7 +55,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.builder()
             .username(user.getEmail())
             .password(user.getPassword())
-            .disabled(user.getStatus() == User.Status.INACTIVO)
+            .disabled(user.getStatus() != User.Status.ACTIVO || role.getStatus() != Role.Status.ACTIVO)
             .credentialsExpired(Boolean.TRUE.equals(user.getMustChangePassword()))
                 .authorities(authorities)
             .build();
