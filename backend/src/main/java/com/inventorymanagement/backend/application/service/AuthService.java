@@ -153,7 +153,19 @@ public class AuthService {
             throw new InvalidCredentialsException("Credenciales Invalidas");
         }
 
-        validateUserStatus(user);
+        try {
+            validateUserStatus(user);
+        }catch(BlockedUserException | InactiveUserException exception){
+
+            binnacleService.register(
+                    loginRequest.getUsername(),
+                    ipAddress,
+                    Binnacle.Result.FAILED
+            );
+
+            throw exception;
+
+        }
 
         boolean correctPassword  = passwordEncoder.matches(loginRequest.getPassword(),user.getPassword());
 
