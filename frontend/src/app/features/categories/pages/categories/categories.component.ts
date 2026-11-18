@@ -30,11 +30,22 @@ export class CategoriesComponent implements OnInit {
   totalPages: number = 0;
   totalElements: number = 0;
   searchTerm = "";
+  sortColumn = 'categoryCode';
+  sortDirection: 'asc' | 'desc' = 'asc';
 
   newCategory: CategoryCreate = {
     categoryName: "",
     description: ""
   };
+
+  readonly sortableColumns = [
+    { field: 'categoryCode', label: 'Código' },
+    { field: 'categoryName', label: 'Categoría' },
+    { field: 'description', label: 'Descripción' },
+    { field: 'creationDate', label: 'Fecha de creación' },
+    { field: 'modificationDate', label: 'Última modificación' },
+    { field: 'status', label: 'Estado' }
+  ];
 
   constructor(private readonly categoryService: CategoryService, private readonly roleAuthService: RoleAuthService) {
 
@@ -65,7 +76,7 @@ export class CategoriesComponent implements OnInit {
   }
 
   loadCategories(): void {
-    this.categoryService.getCategories(this.currentPage, this.pageSize).subscribe({
+    this.categoryService.getCategories(this.currentPage, this.pageSize, `${this.sortColumn},${this.sortDirection}`).subscribe({
       next: (response) => {
         this.categories = response.content;
         this.totalPages = response.totalPages;
@@ -210,6 +221,20 @@ export class CategoriesComponent implements OnInit {
       categoryName: "",
       description: ""
     };
+  }
+
+  sortBy(column: string): void{
+    if(this.sortColumn === column){
+      this.sortDirection = this.sortDirection === 'asc'
+        ? 'desc'
+        : 'asc';
+    }else{
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+
+    this.currentPage = 0;
+    this.loadCategories();
   }
 
 }

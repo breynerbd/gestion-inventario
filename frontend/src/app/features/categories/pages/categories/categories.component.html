@@ -96,14 +96,25 @@
         <table class="categories-table" aria-label="Lista de categorías del inventario">
             <thead>
                 <tr>
-                    <th>Código</th>
-                    <th>Categoría</th>
-                    <th>Descripción</th>
-                    <th>Fecha Creación</th>
-                    <th>Última modificación</th>
-                    <th>Estado</th>
-                    @if(canManageCategories()) {
-                    <th>Acciones</th>
+                    @for (column of sortableColumns; track column.field) {
+                        <th
+                            scope="col"
+                            [attr.aria-sort]="sortColumn === column.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+                            <button
+                                type="button"
+                                class="sort-header"
+                                (click)="sortBy(column.field)">
+                                {{ column.label }}
+                                @if (sortColumn === column.field) {
+                                    <span aria-hidden="true">
+                                        {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                                    </span>
+                                }
+                          </button>
+                        </th>
+                    }
+                    @if (canManageCategories()) {
+                      <th scope="col">Acciones</th>
                     }
                 </tr>
             </thead>
