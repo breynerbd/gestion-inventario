@@ -188,15 +188,31 @@
         <table class="suppliers-table" aria-label="Lista de proveedores registrados en el inventario">
             <thead>
                 <tr>
-                    <th>Código</th>
-                    <th>Razón Social</th>
-                    <th>Contacto</th>
-                    <th>Teléfono</th>
-                    <th>Correo</th>
-                    <th>Estado</th>
-                    @if(canManageSuppliers()) {
-                    <th>Acciones</th>
-                    }
+                  @for (column of sortableColumns; track column.field) {
+                      <th
+                          scope="col"
+                          [attr.aria-sort]="sortColumn === column.field
+                          ? (sortDirection === 'asc' ? 'ascending' : 'descending')
+                          : 'none'">
+
+                              <button
+                                  type="button"
+                                  class="sort-header"
+                                  (click)="sortBy(column.field)">
+                                  {{ column.label }}
+
+                                  @if (sortColumn === column.field) {
+                                    <span aria-hidden="true">
+                                        {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                                    </span>
+                                  }
+                              </button>
+                    </th>
+                  }
+
+                  @if (canManageSuppliers()) {
+                    <th scope="col">Acciones</th>
+                  }
                 </tr>
             </thead>
 

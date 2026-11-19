@@ -50,6 +50,17 @@ export class MovementsComponent implements OnInit {
   startDate = "";
   endDate = "";
   selectedUserId: number = 0;
+  sortColumn = 'movementId';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'movementId', label: 'ID' },
+    { field: 'movementType', label: 'Tipo' },
+    { field: 'quantity', label: 'Cantidad' },
+    { field: 'user.username', label: 'Usuario' },
+    { field: 'movementDate', label: 'Fecha' },
+    { field: 'status', label: 'Estado' }
+  ];
 
   newMovement: MovementCreate = {
     movementType: "",
@@ -98,7 +109,8 @@ export class MovementsComponent implements OnInit {
         movementType: this.selectedMovementType,
         startDate: this.startDate,
         endDate: this.endDate,
-        userId: this.selectedUserId
+        userId: this.selectedUserId,
+        sort: `${this.sortColumn},${this.sortDirection}`
     }).subscribe({
       next: (response) => {
         this.movements = response.content;
@@ -412,5 +424,21 @@ export class MovementsComponent implements OnInit {
         this.exportingPdf = false;
       }
     });
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 0;
+    this.loadMovements();
   }
 }

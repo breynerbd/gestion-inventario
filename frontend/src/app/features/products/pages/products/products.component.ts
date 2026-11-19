@@ -48,6 +48,19 @@ export class ProductsComponent implements OnInit {
   totalPages: number = 0;
   totalElements: number = 0;
 
+  sortColumn = 'productCode';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'productCode', label: 'Código' },
+    { field: 'productName', label: 'Producto' },
+    { field: 'unitOfMeasure', label: 'Unidad' },
+    { field: 'purchasePrice', label: 'Precio compra' },
+    { field: 'salePrice', label: 'Precio venta' },
+    { field: 'currentStock', label: 'Stock' },
+    { field: 'status', label: 'Estado' }
+  ];
+
   newProduct: ProductCreate = {
     productName: '',
     description: '',
@@ -140,7 +153,8 @@ export class ProductsComponent implements OnInit {
     this.productService.getProducts({
       page: this.currentPage, size: this.pageSize, productCode: this.searchProductCode,
       productName: this.searchProductName, categoryId: this.selectedCategoryId, supplierId: this.selectedSupplierId,
-      status: this.selectedStatus
+      status: this.selectedStatus,
+      sort: `${this.sortColumn},${this.sortDirection}`
     }).subscribe({
       next: (response) => {
         this.products = response.content;
@@ -350,5 +364,21 @@ export class ProductsComponent implements OnInit {
       minimumStock: 0,
       maximumStock: 0
     };
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 0;
+    this.loadProducts();
   }
 }

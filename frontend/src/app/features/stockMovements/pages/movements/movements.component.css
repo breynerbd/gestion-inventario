@@ -348,6 +348,24 @@
     cursor: pointer;
 }
 
+.sort-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sort-header:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
 @media (max-width: 1400px) {
     .movements-container {
         padding: 20px;

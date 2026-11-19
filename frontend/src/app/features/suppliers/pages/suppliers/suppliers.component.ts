@@ -38,6 +38,17 @@ export class SuppliersComponent implements OnInit {
   pageSize: number = 10;
   totalPages: number = 0;
   totalElements: number = 0;
+  sortColumn = 'supplierCode';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'supplierCode', label: 'Código' },
+    { field: 'businessName', label: 'Razón social' },
+    { field: 'contactName', label: 'Contacto' },
+    { field: 'phone', label: 'Teléfono' },
+    { field: 'email', label: 'Correo' },
+    { field: 'status', label: 'Estado' }
+  ];
 
   newSupplier: SupplierCreate = {
     documentType: "",
@@ -67,7 +78,7 @@ export class SuppliersComponent implements OnInit {
   }
 
   loadSuppliers(): void {
-    this.supplierService.getSuppliers(this.currentPage, this.pageSize).subscribe({
+    this.supplierService.getSuppliers(this.currentPage, this.pageSize, `${this.sortColumn},${this.sortDirection}`).subscribe({
       next: (response) => {
         this.suppliers = response.content;
         this.totalPages = response.totalPages;
@@ -297,5 +308,21 @@ export class SuppliersComponent implements OnInit {
       email: "",
       address: ""
     };
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 0;
+    this.loadSuppliers();
   }
 }
