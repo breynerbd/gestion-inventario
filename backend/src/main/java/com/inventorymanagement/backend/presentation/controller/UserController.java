@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.inventorymanagement.backend.application.dto.user.UserCreateDTO;
 import com.inventorymanagement.backend.application.dto.user.UserStatusDTO;
@@ -60,5 +64,11 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> changeStatus(@PathVariable Long userId, @Valid @RequestBody UserStatusDTO statusDTO) {
         LOGGER.info("Solicitud para cambiar el estado del usuario con id {}", userId);
         return ResponseEntity.ok(service.changeStatus(userId, statusDTO.getStatus()));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<Page<UserResponseDTO>> findPage(@RequestParam(defaultValue = "") String search,
+            @PageableDefault(size = 10, sort = "userId") Pageable pageable) {
+        return ResponseEntity.ok(service.findUsersPage(search, pageable));
     }
 }

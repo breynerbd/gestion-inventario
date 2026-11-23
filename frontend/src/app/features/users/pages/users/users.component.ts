@@ -37,6 +37,19 @@ export class UsersComponent implements OnInit {
 
   currentPage = 1;
   pageSize = 10;
+  totalPages = 0;
+  sortColumn = 'userId';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'userId', label: 'ID' },
+    { field: 'username', label: 'Usuario' },
+    { field: 'email', label: 'Correo' },
+    { field: 'phone', label: 'Teléfono' },
+    { field: 'role.roleName', label: 'Rol' },
+    { field: 'status', label: 'Estado' },
+    { field: 'failedAttempts', label: 'Intentos fallidos' }
+  ];
 
   newUser: UserCreate = {
     username: "",
@@ -58,9 +71,11 @@ export class UsersComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.userService.getUsers().subscribe({
+    this.userService.getUsersPage(this.currentPage - 1, this.pageSize, `${this.sortColumn},${this.sortDirection}`, this.searchTerm
+    ).subscribe({
       next: (response) => {
-        this.users = response;
+        this.users = response.content;
+        this.totalPages = response.totalPages;
       },
       error: (error) => {
         console.error(error);
@@ -86,28 +101,10 @@ export class UsersComponent implements OnInit {
     })
   }
 
-  get filteredUsers(): UserResponse[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    return this.users.filter(user =>
-      `${user.firstNames} ${user.lastNames}`.toLowerCase().includes(search) ||
-      user.username.toLowerCase().includes(search) ||
-      user.email.toLowerCase().includes(search)
-    );
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.filteredUsers.length / this.pageSize);
-  }
-
-  get paginatedUsers(): UserResponse[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return this.filteredUsers.slice(startIndex, startIndex + this.pageSize);
-  }
-
   onSearchChange(value: string): void {
     this.searchTerm = value;
     this.currentPage = 1;
+    this.loadUsers();
   }
 
   viewUserDetails(user: UserResponse): void {
@@ -141,6 +138,7 @@ export class UsersComponent implements OnInit {
   changePage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
+      this.loadUsers();
     }
   }
 
@@ -310,5 +308,20 @@ export class UsersComponent implements OnInit {
 
   canAccess(operation: string): boolean {
     return this.authService.hasOperation(operation);
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 1;
+    this.loadUsers();
   }
 }

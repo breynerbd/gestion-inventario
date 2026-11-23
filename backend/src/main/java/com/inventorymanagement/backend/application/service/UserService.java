@@ -9,6 +9,11 @@ import com.inventorymanagement.backend.application.dto.user.UserUpdateDTO;
 import com.inventorymanagement.backend.application.mapper.UserMapper;
 import com.inventorymanagement.backend.infrastructure.persistence.repository.RoleRepository;
 import com.inventorymanagement.backend.infrastructure.persistence.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.domain.Specification;
+import java.util.Locale;
 
 import lombok.RequiredArgsConstructor;
 
@@ -80,6 +85,33 @@ public class UserService {
         LOGGER.debug("Obteniendo datos de usuarios existentes");
 
         return repository.findAll().stream().map(mapper::toResponseDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponseDTO> findUsersPage(String search, Pageable pageable) {
+
+        Specification<User> specification = Specification.unrestricted();
+
+        if (search != null && !search.isBlank()) {
+            String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+
+            specification = specification.and((root, query, cb) ->
+                    cb.or(
+                            cb.like(
+                                    cb.lower(cb.concat(
+                                            cb.concat(root.<String>get("firstNames"), " "),
+                                            root.<String>get("lastNames")
+                                    )),
+                                    pattern
+                            ),
+                            cb.like(cb.lower(root.get("username")), pattern),
+                            cb.like(cb.lower(root.get("email")), pattern)
+                    )
+            );
+        }
+
+        return repository.findAll(specification, pageable)
+                .map(mapper::toResponseDTO);
     }
 
     public UserResponseDTO findUserById(Long userId) {

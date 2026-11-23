@@ -1,10 +1,11 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { UserResponse } from "../models/user-response";
 import { UserCreate } from "../models/user-create";
 import { UserUpdate } from "../models/user-update";
 import { UserStatus } from "../models/user-status";
+import { PageResponse } from "../../../shared/models/page-response";
 
 @Injectable({
     providedIn: 'root'
@@ -45,4 +46,18 @@ export class UserService {
             status
         );
     }
+
+  getUsersPage(page: number = 0, size: number = 10, sort: string = "userId,asc", search: string = "" )
+    : Observable<PageResponse<UserResponse>> {
+    const params = new HttpParams()
+      .set("page", page.toString())
+      .set("size", size.toString())
+      .set("sort", sort)
+      .set("search", search.trim());
+
+    return this.http.get<PageResponse<UserResponse>>(
+      `${this.apiUrl}/paged`,
+      { params }
+    );
+  }
 }
