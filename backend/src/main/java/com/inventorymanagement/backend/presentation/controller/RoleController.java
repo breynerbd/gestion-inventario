@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
 import com.inventorymanagement.backend.application.dto.role.RoleCreateDTO;
 import com.inventorymanagement.backend.application.dto.role.RoleStatusDTO;
@@ -60,5 +63,12 @@ public class RoleController {
     public ResponseEntity<RoleResponseDTO> changeStatus(@PathVariable Long roleId, @Valid @RequestBody RoleStatusDTO statusDto) {
         LOGGER.info("Solicitud para cambiar el estado del rol con id {}", roleId);
         return ResponseEntity.ok(service.changeStatus(roleId, statusDto.getStatus()));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<Page<RoleResponseDTO>> findPage(@PageableDefault(size = 10, sort = "roleId") Pageable pageable) {
+        LOGGER.info("Solicitud para obtener los roles paginados");
+
+        return ResponseEntity.ok(service.findRolesPage(pageable));
     }
 }

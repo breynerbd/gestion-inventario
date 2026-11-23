@@ -11,6 +11,9 @@ import com.inventorymanagement.backend.application.dto.role.RoleUpdateDTO;
 import com.inventorymanagement.backend.application.mapper.RoleMapper;
 import com.inventorymanagement.backend.infrastructure.persistence.repository.RoleRepository;
 import com.inventorymanagement.backend.infrastructure.persistence.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
@@ -133,5 +136,10 @@ public class RoleService {
         LOGGER.info("El estado del rol {} se ha cambiado a {}", roleId, status);
 
         return mapper.toResponseDTO(updatedRole);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RoleResponseDTO> findRolesPage(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toResponseDTO);
     }
 }

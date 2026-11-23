@@ -30,6 +30,19 @@ export class RolesComponent implements OnInit {
   currentPage = 1;
   pageSize = 10;
 
+  sortColumn = 'roleId';
+  sortDirection: 'asc' | 'desc' = 'asc';
+  totalPages = 0;
+
+  readonly sortableColumns = [
+    { field: 'roleId', label: 'ID' },
+    { field: 'roleName', label: 'Nombre del Rol' },
+    { field: 'description', label: 'Descripción' },
+    { field: 'creationDate', label: 'Fecha Creación' },
+    { field: 'modificationDate', label: 'Última Modificación' },
+    { field: 'status', label: 'Estado' }
+  ];
+
   newRole: RoleCreate = {
     roleName: "",
     description: ""
@@ -44,29 +57,26 @@ export class RolesComponent implements OnInit {
   }
 
   loadRoles(): void {
-    this.roleService.getRoles().subscribe({
+    this.roleService.getRolesPage(
+      this.currentPage - 1,
+      this.pageSize,
+      `${this.sortColumn},${this.sortDirection}`
+    ).subscribe({
       next: (response) => {
-        this.roles = response;
+        this.roles = response.content;
+        this.totalPages = response.totalPages;
       },
       error: (error) => {
         console.error(error);
-        this.errorMessage = "No se pudieron cargar los roles"
+        this.errorMessage = "No se pudieron cargar los roles";
       }
     });
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.roles.length / this.pageSize);
-  }
-
-  get paginatedRoles(): RoleResponse[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return this.roles.slice(startIndex, startIndex + this.pageSize);
   }
 
   changePage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
+      this.loadRoles();
     }
   }
 
@@ -197,5 +207,20 @@ export class RolesComponent implements OnInit {
 
   canAccess(operation: string): boolean {
     return this.authService.hasOperation(operation);
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 1;
+    this.loadRoles();
   }
 }

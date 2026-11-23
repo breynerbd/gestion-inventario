@@ -1,10 +1,11 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { RoleResponse } from "../models/role-response";
 import { RoleCreate } from "../models/role-create";
 import { RoleUpdate } from "../models/role-update";
 import { RoleStatus } from "../models/role-status";
+import { PageResponse } from "../../../shared/models/page-response";
 
 @Injectable({
     providedIn: 'root'
@@ -43,6 +44,14 @@ export class RoleService {
         return this.http.patch<RoleResponse>(
             `${this.apiUrl}/${roleId}/status`,
             status
+        );
+    }
+    getRolesPage(page: number = 0, size: number = 10, sort: string = "roleId,asc"): Observable<PageResponse<RoleResponse>> {
+        const params = new HttpParams().set("page", page.toString()).set("size", size.toString()).set("sort", sort);
+
+        return this.http.get<PageResponse<RoleResponse>>(
+            `${this.apiUrl}/paged`,
+            { params }
         );
     }
 }

@@ -76,17 +76,29 @@
         <table class="roles-table" aria-label="Lista de roles registrados en el sistema">
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Nombre del Rol</th>
-                    <th>Descripción</th>
-                    <th>Fecha Creación</th>
-                    <th>Última Modificación</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                    @for (column of sortableColumns; track column.field) {
+                        <th
+                            scope="col"
+                            [attr.aria-sort]="sortColumn === column.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+                            <button
+                                type="button"
+                                class="sort-header"
+                                (click)="sortBy(column.field)">
+                                {{ column.label }}
+                                @if (sortColumn === column.field) {
+                                    <span aria-hidden="true">
+                                        {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                                    </span>
+                                }
+                            </button>
+                        </th>
+                    }
+
+                    <th scope="col">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                @for (role of paginatedRoles; track role.roleId) {
+                @for (role of roles; track role.roleId) {
                 <tr>
                     <td>{{ role.roleId }}</td>
                     <td>{{ role.roleName }}</td>

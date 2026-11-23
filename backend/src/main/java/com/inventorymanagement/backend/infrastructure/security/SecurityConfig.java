@@ -137,6 +137,9 @@ public class SecurityConfig {
                         requiresOperation("ASIGNAR_PERMISOS")
                 ))
 
+                .requestMatchers(GET, "/api/roles/paged")
+                .access(requiresOperation("LISTAR_ROLES"))
+
                 .requestMatchers(GET, "/api/roles/{roleId:[0-9]+}")
                 .access(requiresOperation("LISTAR_ROLES"))
 

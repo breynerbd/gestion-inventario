@@ -230,6 +230,24 @@
     background-color: #586F7C;
 }
 
+.sort-header{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sort-header:focus-visible{
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
 @media (max-width: 1200px) {
     .roles-container {
         padding: 20px;
@@ -242,10 +260,10 @@
         right: 20px;
         z-index: 999;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-        border-radius: 50%; 
-        width: 38px;  
-        height: 38px; 
-        padding: 0;   
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        padding: 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -386,7 +404,7 @@
     }
 
     .roles-header button .text-mobile {
-        display: inline-flex; 
+        display: inline-flex;
         align-items: center;
         justify-content: center;
     }
