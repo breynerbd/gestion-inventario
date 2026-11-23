@@ -14,7 +14,13 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.domain.Specification;
+import org.hibernate.query.criteria.JpaExpression;
 
+import java.util.Locale;
 import java.util.List;
 
 @Service
@@ -99,5 +105,32 @@ public class PermissionService {
         
         LOGGER.info("El estado del permiso {} se ha cambiado a {}", permissionId, status);
         return mapper.toResponseDTO(updatedPermission);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PermissionResponseDTO> findPermissionsPage(
+            String search, Pageable pageable) {
+
+        LOGGER.debug("Obteniendo permisos de paginacion");
+        Specification<Permission> specification = Specification.unrestricted();
+
+        if (search != null && !search.isBlank()) {
+            String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+
+            specification = specification.and((root, query, cb) ->
+                    cb.or(
+                            cb.like(
+                                    ((JpaExpression<Long>) root.<Long>get("permissionId"))
+                                            .cast(String.class),
+                                    pattern
+                            ),
+                            cb.like(cb.lower(root.get("permissionCode")), pattern),
+                            cb.like(cb.lower(root.get("module")), pattern)
+                    )
+            );
+        }
+
+        return repository.findAll(specification, pageable)
+                .map(mapper::toResponseDTO);
     }
 }

@@ -30,6 +30,20 @@ export class PermissionsComponent implements OnInit {
 
   currentPage = 1;
   pageSize = 10;
+  totalPages = 0;
+  sortColumn = 'permissionId';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'permissionId', label: 'ID' },
+    { field: 'permissionCode', label: 'Código' },
+    { field: 'permissionName', label: 'Nombre' },
+    { field: 'module', label: 'Módulo' },
+    { field: 'description', label: 'Descripción' },
+    { field: 'creationDate', label: 'Fecha Creación' },
+    { field: 'modificationDate', label: 'Última Modificación' },
+    { field: 'status', label: 'Estado' }
+  ];
 
   newPermission: PermissionCreate = {
     permissionCode: "",
@@ -45,9 +59,11 @@ export class PermissionsComponent implements OnInit {
   }
 
   loadPermissions(): void {
-    this.permissionService.getPermissions().subscribe({
+    this.permissionService.getPermissionsPage(this.currentPage - 1,this.pageSize, `${this.sortColumn},${this.sortDirection}`,this.searchTerm
+    ).subscribe({
       next: (response) => {
-        this.permissions = response;
+        this.permissions = response.content;
+        this.totalPages = response.totalPages;
       },
       error: (error) => {
         console.error(error);
@@ -56,33 +72,16 @@ export class PermissionsComponent implements OnInit {
     });
   }
 
-  get filteredPermissions(): PermissionResponse[] {
-    const search = this.searchTerm.toLowerCase();
-
-    return this.permissions.filter(permission => 
-      permission.permissionId.toString().includes(search) ||
-      permission.permissionCode.toLowerCase().includes(search) ||
-      permission.module.toLowerCase().includes(search)
-    )
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.filteredPermissions.length / this.pageSize);
-  }
-
-  get paginatedPermissions(): PermissionResponse[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return this.filteredPermissions.slice(startIndex, startIndex + this.pageSize);
-  }
-
-  onSearchChange(value: string) {
+  onSearchChange(value: string) : void {
     this.searchTerm = value;
     this.currentPage = 1;
+    this.loadPermissions();
   }
 
   changePage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
+      this.loadPermissions();
     }
   }
 
@@ -220,5 +219,21 @@ export class PermissionsComponent implements OnInit {
       module: "",
       description: ""
     };
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 1;
+    this.loadPermissions();
   }
 }

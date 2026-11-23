@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.inventorymanagement.backend.application.dto.permission.PermissionCreateDTO;
 import com.inventorymanagement.backend.application.dto.permission.PermissionStatusDTO;
@@ -60,5 +64,12 @@ public class PermissionController {
     public ResponseEntity<PermissionResponseDTO> changeStatus(@PathVariable Long permissionId, @Valid @RequestBody PermissionStatusDTO statusDto) {
         LOGGER.info("Solicitud para cambiar el estado del permiso con id {}", permissionId);
         return ResponseEntity.ok(service.changeStatus(permissionId, statusDto.getStatus()));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<Page<PermissionResponseDTO>> findPage(@RequestParam(defaultValue = "") String search,
+            @PageableDefault(size = 10, sort = "permissionId") Pageable pageable) {
+        LOGGER.info("Solicitud para obtener los permisos para la paginacion de registros");
+        return ResponseEntity.ok(service.findPermissionsPage(search, pageable));
     }
 }

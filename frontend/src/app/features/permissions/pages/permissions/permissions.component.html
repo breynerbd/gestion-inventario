@@ -17,7 +17,7 @@
 
                 <button type="button" class="clear-search" (click)="onSearchChange('')">Limpiar</button>
             </div>
-            
+
             <button type="button" class="new-permission-button" (click)="openForm()">
                 <span class="text-desktop">Nuevo Permiso</span>
                 <span class="text-mobile">
@@ -100,7 +100,7 @@
 
                 <div class="form-group">
                     <label for="description">Descripción</label>
-                    <textarea id="description" name="description" [(ngModel)]="newPermission.description" #description="ngModel" 
+                    <textarea id="description" name="description" [(ngModel)]="newPermission.description" #description="ngModel"
                         maxlength="200"></textarea>
 
                     @if (description.invalid && description.touched) {
@@ -126,22 +126,34 @@
 
     <div class="permissions-table-container">
         <table class="permissions-table" aria-label="Lista de permisos registrados en el sistema">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Código</th>
-                    <th>Nombre</th>
-                    <th>Módulo</th>
-                    <th>Descripción</th>
-                    <th>Fecha Creación</th>
-                    <th>Última Modificación</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+          <thead>
+              <tr>
+                  @for (column of sortableColumns; track column.field) {
+                      <th
+                          scope="col"
+                          [attr.aria-sort]="sortColumn === column.field
+                          ? (sortDirection === 'asc' ? 'ascending' : 'descending')
+                          : 'none'">
+                          <button
+                                type="button"
+                                class="sort-header"
+                                (click)="sortBy(column.field)">
+                                {{ column.label }}
+                              @if (sortColumn === column.field) {
+                                  <span aria-hidden="true">
+                                      {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                                  </span>
+                              }
+                          </button>
+                      </th>
+                  }
+
+                  <th scope="col">Acciones</th>
+              </tr>
+          </thead>
 
             <tbody>
-                @for (permission of paginatedPermissions; track permission.permissionId) {
+                @for (permission of permissions; track permission.permissionId) {
                 <tr>
                     <td>{{ permission.permissionId }}</td>
                     <td>{{ permission.permissionCode }}</td>
@@ -170,15 +182,14 @@
                 }
             </tbody>
         </table>
-
-        @if (filteredPermissions.length === 0) {
-        <div class="empty-permissions">
-            @if (permissions.length === 0) {
-                <p>No hay permisos registrados.</p>
-            } @else {
-                <p>No se encontraron resultados con la busqueda.</p>
-            }
-        </div>
+        @if (permissions.length === 0) {
+            <div class="empty-permissions">
+                @if (searchTerm.trim()) {
+                    <p>No se encontraron resultados con la búsqueda.</p>
+                } @else {
+                    <p>No hay permisos registrados.</p>
+                }
+            </div>
         }
     </div>
 
