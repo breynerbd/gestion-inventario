@@ -1,9 +1,9 @@
-import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { HttpClient, HttpParams } from "@angular/common/http";import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { PermissionResponse } from "../models/permission-response";
 import { PermissionCreate } from "../models/permission-create";
 import { PermissionStatus } from "../models/permission-status";
+import { PageResponse } from "../../../shared/models/page-response";
 
 @Injectable({
     providedIn: 'root'
@@ -42,6 +42,16 @@ export class PermissionService {
         return this.http.patch<PermissionResponse>(
             `${this.apiUrl}/${permissionId}/status`,
             status
+        );
+    }
+
+    getPermissionsPage(page: number = 0, size: number = 10, sort: string = "permissionId,asc", search: string = ""): Observable<PageResponse<PermissionResponse>> {
+        const params = new HttpParams().set("page", page.toString()).set("size", size.toString())
+          .set("sort", sort).set("search", search.trim());
+
+        return this.http.get<PageResponse<PermissionResponse>>(
+          `${this.apiUrl}/paged`,
+          { params }
         );
     }
 }
