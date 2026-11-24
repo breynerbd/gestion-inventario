@@ -28,6 +28,7 @@ export class RolePermissionsComponent implements OnInit {
   roles: RoleResponse[] = [];
   permissions: PermissionResponse[] = [];
   rolePermissions: RolePermissionResponse[] = [];
+  tablePermissions: RolePermissionResponse[] = [];
 
   selectedRoleId: number | null = null;
   selectedPermissionIds: number[] = [];
@@ -36,6 +37,20 @@ export class RolePermissionsComponent implements OnInit {
 
   currentPage = 1;
   pageSize = 12;
+  totalPages = 0;
+
+  sortColumn = 'permission.permissionId';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'permission.permissionId', label: 'ID' },
+    { field: 'permission.permissionCode', label: 'Código' },
+    { field: 'permission.permissionName', label: 'Nombre' },
+    { field: 'permission.module', label: 'Módulo' },
+    { field: 'permission.description', label: 'Descripción' },
+    { field: 'assignmentDate', label: 'Fecha de Asignación' },
+    { field: 'permission.status', label: 'Estado' }
+  ];
 
   showForm = false;
   loading = false;
@@ -97,7 +112,6 @@ export class RolePermissionsComponent implements OnInit {
       next: (response) => {
         this.rolePermissions = response;
         this.loading = false;
-        this.currentPage = 1;
         this.changeDetectorRef.detectChanges();
       },
       error: () => {
@@ -109,7 +123,11 @@ export class RolePermissionsComponent implements OnInit {
   }
 
   onRoleChange(): void {
+    this.currentPage = 1;
+    this.tablePermissions = [];
+    this.totalPages = 0;
     this.loadRolePermissions();
+    this.loadRolePermissionsPage();
   }
 
   openForm(): void {
@@ -211,6 +229,7 @@ export class RolePermissionsComponent implements OnInit {
         this.loading = false;
         this.showForm = false;
         this.currentPage = 1;
+        this.loadRolePermissionsPage();
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
@@ -221,16 +240,6 @@ export class RolePermissionsComponent implements OnInit {
     });
   }
 
-  get filteredPermissions(): RolePermissionResponse[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    return this.rolePermissions.filter(permission =>
-      permission.permissionId.toString().includes(search) ||
-      permission.permissionCode.toLowerCase().includes(search) ||
-      permission.permissionName.toLowerCase().includes(search) ||
-      permission.module.toLowerCase().includes(search)
-    );
-  }
 
   private filterPermissions(permissions: PermissionResponse[], search: string) : PermissionResponse[] {
 
@@ -248,25 +257,16 @@ export class RolePermissionsComponent implements OnInit {
     })
   }
 
-  get paginatedPermissions(): RolePermissionResponse[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-
-    return this.filteredPermissions.slice(
-      startIndex,
-      startIndex + this.pageSize
-    );
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.filteredPermissions.length / this.pageSize);
-  }
-
   onSearchChange(): void {
     this.currentPage = 1;
+    this.loadRolePermissionsPage();
   }
 
   onPageChange(page: number): void {
-    this.currentPage = page;
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      this.loadRolePermissionsPage();
+    }
   }
 
   get selectedRole(): RoleResponse | undefined {
@@ -275,5 +275,46 @@ export class RolePermissionsComponent implements OnInit {
 
   get canAssignPermissions(): boolean {
     return this.selectedRole?.status === "ACTIVO";
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+
+    this.currentPage = 1;
+    this.loadRolePermissionsPage();
+  }
+
+  loadRolePermissionsPage(): void {
+    if (this.selectedRoleId === null) {
+      this.tablePermissions = [];
+      this.totalPages = 0;
+      this.changeDetectorRef.detectChanges();
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = "";
+
+    this.rolePermissionService.getRolePermissionsPage(this.selectedRoleId, this.currentPage - 1,
+      this.pageSize, `${this.sortColumn},${this.sortDirection}`,this.searchTerm).subscribe({
+
+      next: (response) => {
+        this.tablePermissions = response.content;
+        this.totalPages = response.totalPages;
+        this.loading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = "Error al cargar los permisos paginados del rol.";
+        this.loading = false;
+        this.changeDetectorRef.detectChanges();
+      }
+
+    });
   }
 }

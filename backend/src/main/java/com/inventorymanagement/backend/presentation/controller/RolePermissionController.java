@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.inventorymanagement.backend.application.dto.rolePermission.RolePermissionDTO;
 import com.inventorymanagement.backend.application.dto.rolePermission.RolePermissionResponseDTO;
@@ -37,5 +41,16 @@ public class RolePermissionController {
     public ResponseEntity<List<RolePermissionResponseDTO>> assignPermissions(@PathVariable Long roleId,@Valid @RequestBody RolePermissionDTO permissionDto) {
         LOGGER.info("Solicitud para asignar permisos a un rol");
         return ResponseEntity.ok(service.assignPermissions(roleId, permissionDto));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<Page<RolePermissionResponseDTO>> findPage(@PathVariable Long roleId,@RequestParam(defaultValue = "") String search,
+            @PageableDefault( size = 12,sort = "permission.permissionId") Pageable pageable) {
+
+        LOGGER.info("Solicitud para obtener los permisos paginados del rol");
+
+        return ResponseEntity.ok(
+                service.findRolePermissionsPage(roleId, search, pageable)
+        );
     }
 }

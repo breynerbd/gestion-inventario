@@ -3,11 +3,16 @@ package com.inventorymanagement.backend.application.service;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 
+import org.hibernate.query.criteria.JpaExpression;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 import com.inventorymanagement.backend.application.dto.rolePermission.RolePermissionDTO;
 import com.inventorymanagement.backend.application.dto.rolePermission.RolePermissionResponseDTO;
@@ -94,5 +99,33 @@ public class RolePermissionService {
         LOGGER.info("Se asignaron los permisos al rol: {}", roleId);
 
         return findAllRolePermissions(roleId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RolePermissionResponseDTO> findRolePermissionsPage(Long roleId, String search, Pageable pageable) {
+
+        LOGGER.debug("Obteniendo permisos paginados del rol: {}", roleId);
+
+        if (!roleRepository.existsById(roleId)) {
+            throw new ResourceNotFoundException("El rol " + roleId + NOT_EXIST);
+        }
+
+        Specification<RolePermission> specification = (root, query, cb) -> cb.equal(root.get("role").get("roleId"), roleId);
+
+        if (search != null && !search.isBlank()) {
+            String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+
+            specification = specification.and((root, query, cb) ->
+                    cb.or(
+                            cb.like(((JpaExpression<Long>) root.get("permission").<Long>get("permissionId")).cast(String.class),pattern),
+                            cb.like(cb.lower(root.get("permission").get("permissionCode")), pattern),
+                            cb.like(cb.lower(root.get("permission").get("permissionName")), pattern),
+                            cb.like(cb.lower(root.get("permission").get("module")), pattern)
+                    )
+            );
+        }
+
+        return rolPermisoRepository.findAll(specification, pageable)
+                .map(rolPermisoMapper::toResponseDTO);
     }
 }

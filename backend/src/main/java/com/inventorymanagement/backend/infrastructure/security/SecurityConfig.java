@@ -152,7 +152,7 @@ public class SecurityConfig {
                 .requestMatchers(PATCH, "/api/roles/{roleId}/status")
                 .access(requiresOperation("INACTIVAR_ROL"))
 
-                .requestMatchers(GET, "/api/roles/{roleId}/permissions")
+                .requestMatchers(GET, "/api/roles/{roleId}/permissions", "/api/roles/{roleId}/permissions/paged")
                 .access(requiresOperation("ASIGNAR_PERMISOS"))
 
                 .requestMatchers(PUT, "/api/roles/{roleId}/permissions")

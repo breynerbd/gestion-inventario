@@ -151,20 +151,32 @@
 
     <div class="permissions-table-container">
         <table class="permissions-table" aria-label="Permisos asignados al rol seleccionado">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Código</th>
-                    <th>Nombre</th>
-                    <th>Módulo</th>
-                    <th>Descripción</th>
-                    <th>Fecha de Asignación</th>
-                    <th>Estado</th>
-                </tr>
+              <thead>
+                  <tr>
+                      @for (column of sortableColumns; track column.field) {
+                          <th
+                              scope="col"
+                              [attr.aria-sort]="sortColumn === column.field
+                              ? (sortDirection === 'asc' ? 'ascending' : 'descending')
+                              : 'none'">
+                              <button
+                                  type="button"
+                                  class="sort-header"
+                                  (click)="sortBy(column.field)">
+                                  {{ column.label }}
+                                  @if (sortColumn === column.field) {
+                                      <span aria-hidden="true">
+                                          {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                                      </span>
+                                  }
+                              </button>
+                          </th>
+                      }
+                  </tr>
             </thead>
 
             <tbody>
-                @for (permission of paginatedPermissions; track permission.permissionId) {
+                @for (permission of tablePermissions; track permission.permissionId) {
                 <tr>
                     <td>{{ permission.permissionId }}</td>
                     <td>{{ permission.permissionCode }}</td>
@@ -178,14 +190,14 @@
             </tbody>
         </table>
 
-        @if (filteredPermissions.length === 0) {
+        @if (!loading && tablePermissions.length === 0) {
         <div class="empty-permissions">
             @if (selectedRoleId === null) {
-            <p>Selecciona un rol para consultar sus permisos.</p>
-            } @else if (rolePermissions.length === 0) {
-            <p>Este rol todavía no tiene permisos asignados.</p>
+                <p>Selecciona un rol para consultar sus permisos.</p>
+            } @else if (searchTerm.trim()) {
+                <p>No se encontraron resultados con la búsqueda.</p>
             } @else {
-            <p>No se encontraron resultados con la búsqueda.</p>
+                <p>Este rol todavía no tiene permisos asignados.</p>
             }
         </div>
         }
