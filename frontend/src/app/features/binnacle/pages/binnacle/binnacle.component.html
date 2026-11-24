@@ -25,7 +25,7 @@
                     </select>
                 </div>
 
-                <button type="button" class="clear-search" (click)="onSearchChange(''); onResultChange('')">
+                <button type="button" class="clear-search" (click)="clearFilters()">
                     Limpiar
                 </button>
             </div>
@@ -38,17 +38,32 @@
 
     <div class="binnacle-table-container">
         <table class="binnacle-table" aria-label="Historial de intentos de inicio de sesión">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Usuario</th>
-                    <th>Fecha y hora</th>
-                    <th>Resultado</th>
-                </tr>
-            </thead>
+          <thead>
+              <tr>
+                @for (column of sortableColumns; track column.field) {
+                  <th
+                      scope="col"
+                      [attr.aria-sort]="sortColumn === column.field
+                      ? (sortDirection === 'asc' ? 'ascending' : 'descending')
+                      : 'none'">
+                      <button
+                          type="button"
+                          class="sort-header"
+                          (click)="sortBy(column.field)">
+                          {{ column.label }}
+                          @if (sortColumn === column.field) {
+                              <span aria-hidden="true">
+                                  {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                              </span>
+                          }
+                      </button>
+                  </th>
+                }
+              </tr>
+          </thead>
 
             <tbody>
-                @for (log of paginatedLogs; track log.logId) {
+                @for (log of logs; track log.logId) {
                 <tr>
                     <td>{{ log.logId }}</td>
                     <td>{{ log.username }}</td>
@@ -59,14 +74,14 @@
             </tbody>
         </table>
 
-        @if (filteredLogs.length === 0) {
-        <div class="empty-binnacle">
-            @if (logs.length === 0) {
-            <p>No hay registros de bitácora.</p>
-            } @else {
-            <p>No se encontraron resultados con la búsqueda.</p>
-            }
-        </div>
+        @if (logs.length === 0) {
+            <div class="empty-binnacle">
+                @if (searchTerm.trim() || selectedResult !== "") {
+                    <p>No se encontraron resultados con los filtros aplicados.</p>
+                } @else {
+                    <p>No hay registros de bitácora.</p>
+                }
+            </div>
         }
     </div>
 

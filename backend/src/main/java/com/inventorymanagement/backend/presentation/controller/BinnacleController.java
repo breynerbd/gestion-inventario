@@ -8,7 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.inventorymanagement.backend.domain.entity.Binnacle;
 import com.inventorymanagement.backend.application.dto.binnacle.BinnacleResponseDTO;
 import com.inventorymanagement.backend.application.service.BinnacleService;
 import com.inventorymanagement.backend.application.dto.audit.AuditLogResponseDTO;
@@ -44,5 +46,16 @@ public class BinnacleController {
             Pageable pageable) {
 
         return ResponseEntity.ok(auditLogService.findAllLogs(pageable));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<Page<BinnacleResponseDTO>> findPage(
+            @RequestParam(defaultValue = "") String search,
+            @RequestParam(required = false) Binnacle.Result result,
+            @PageableDefault(size = 3, sort = "logId") Pageable pageable) {
+
+        LOGGER.info("Solicitud para obtener registros paginados de bitacora");
+
+        return ResponseEntity.ok(service.findLogsPage(search, result, pageable));
     }
 }

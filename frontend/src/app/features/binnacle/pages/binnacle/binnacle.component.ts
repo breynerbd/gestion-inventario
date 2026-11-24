@@ -31,6 +31,16 @@ export class BinnacleComponent implements OnInit {
 
   currentPage = 1;
   pageSize = 3;
+  totalPages = 0;
+  sortColumn = 'logId';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  readonly sortableColumns = [
+    { field: 'logId', label: 'ID' },
+    { field: 'username', label: 'Usuario' },
+    { field: 'dateTime', label: 'Fecha y hora' },
+    { field: 'result', label: 'Resultado' }
+  ];
 
   constructor(private readonly binnacleService: BinnacleService) { }
 
@@ -40,9 +50,11 @@ export class BinnacleComponent implements OnInit {
   }
 
   loadLogs(): void {
-    this.binnacleService.getLogs().subscribe({
+    this.binnacleService.getLogsPage(this.currentPage - 1, this.pageSize, `${this.sortColumn},${this.sortDirection}`,
+      this.searchTerm, this.selectedResult ).subscribe({
       next: response => {
-        this.logs = response;
+        this.logs = response.content;
+        this.totalPages = response.totalPages;
         this.errorMessage = "";
       },
       error: error => {
@@ -52,45 +64,22 @@ export class BinnacleComponent implements OnInit {
     });
   }
 
-  get filteredLogs(): BinnacleResponse[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    return this.logs.filter(log =>
-      log.logId.toString().includes(search) ||
-      log.username.toLowerCase().includes(search) ||
-      log.result.toLowerCase().includes(search)
-    ).filter(log =>
-      this.selectedResult === "" ||
-      log.result === this.selectedResult
-    );
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.filteredLogs.length / this.pageSize);
-  }
-
-  get paginatedLogs(): BinnacleResponse[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-
-    return this.filteredLogs.slice(
-      startIndex,
-      startIndex + this.pageSize
-    );
-  }
-
   onSearchChange(value: string): void {
     this.searchTerm = value;
     this.currentPage = 1;
+    this.loadLogs()
   }
 
   onResultChange(value: string): void {
     this.selectedResult = value;
     this.currentPage = 1;
+    this.loadLogs()
   }
 
   changePage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
+      this.loadLogs()
     }
   }
 
@@ -117,5 +106,28 @@ export class BinnacleComponent implements OnInit {
     if(!this.changesLoading && page >= 1 && page <= this.changesTotalPages){
       this.loadChanges(page)
     }
+  }
+
+  sortBy(column: string): void {
+    if (this.sortColumn === column) {
+
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    } else {
+
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+
+    }
+
+    this.currentPage = 1;
+    this.loadLogs();
+  }
+
+  clearFilters(): void {
+    this.searchTerm = "";
+    this.selectedResult = "";
+    this.currentPage = 1;
+    this.loadLogs();
   }
 }
