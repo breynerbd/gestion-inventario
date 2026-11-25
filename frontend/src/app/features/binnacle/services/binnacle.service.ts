@@ -20,16 +20,13 @@ export class BinnacleService {
         return this.http.get<BinnacleResponse[]>(this.apiUrl);
     }
 
-    getChanges (page: number = 0, size: number = 12) : Observable<PageResponse<AuditLogResponse>> {
-        return this.http.get<PageResponse<AuditLogResponse>>(
-            `${this.apiUrl}/changes`,
-            {
-              params: {
-                page, size, sort: "auditId,desc"
-              }
-
-            }
-        )
+    getChanges(page: number = 0,  size: number = 12, sort: string = "auditId,desc" ): Observable<PageResponse<AuditLogResponse>> {
+      return this.http.get<PageResponse<AuditLogResponse>>(
+        `${this.apiUrl}/changes`,
+        {
+          params: { page, size, sort }
+        }
+      );
     }
 
     getLogsPage(page: number = 0, size: number = 3, sort: string = "logId,asc", search: string = "", result: string = ""

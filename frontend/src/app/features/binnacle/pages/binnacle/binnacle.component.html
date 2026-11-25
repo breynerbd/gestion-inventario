@@ -95,17 +95,30 @@
         <p class="error-message">{{changesErrorMessage}}</p>
       } @else {
         <div class="binnacle-table-container">
-          <table class="binnacle-table" aria-label="Historial de cambios">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Usuario</th>
-                <th>Modulo</th>
-                <th>Registro</th>
-                <th>Accion</th>
-                <th>Fecha y hora</th>
-              </tr>
-            </thead>
+            <table class="binnacle-table" aria-label="Historial de cambios">
+                <thead>
+                <tr>
+                    @for (column of changesSortableColumns; track column.field) {
+                        <th
+                            scope="col"
+                            [attr.aria-sort]="changesSortColumn === column.field
+                            ? (changesSortDirection === 'asc' ? 'ascending' : 'descending')
+                            : 'none'">
+                            <button
+                                type="button"
+                                class="sort-header"
+                                (click)="sortChangesBy(column.field)">
+                                {{ column.label }}
+                                @if (changesSortColumn === column.field) {
+                                    <span aria-hidden="true">
+                                        {{ changesSortDirection === 'asc' ? '▲' : '▼' }}
+                                    </span>
+                                }
+                            </button>
+                        </th>
+                    }
+                </tr>
+                </thead>
             <tbody>
               @for (change of changes; track change.auditId) {
                 <tr>

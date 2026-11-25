@@ -42,6 +42,18 @@ export class BinnacleComponent implements OnInit {
     { field: 'result', label: 'Resultado' }
   ];
 
+  changesSortColumn = 'auditId';
+  changesSortDirection: 'asc' | 'desc' = 'desc';
+
+  readonly changesSortableColumns = [
+    { field: 'auditId', label: 'ID' },
+    { field: 'user.username', label: 'Usuario' },
+    { field: 'module', label: 'Módulo' },
+    { field: 'recordId', label: 'Registro' },
+    { field: 'action', label: 'Acción' },
+    { field: 'occurredAt', label: 'Fecha y hora' }
+  ];
+
   constructor(private readonly binnacleService: BinnacleService) { }
 
   ngOnInit(): void {
@@ -87,7 +99,7 @@ export class BinnacleComponent implements OnInit {
     this.changesLoading = true;
     this.changesErrorMessage = "";
 
-    this.binnacleService.getChanges(page - 1, this.pageSize).subscribe({
+    this.binnacleService.getChanges(page - 1, this.pageSize, `${this.changesSortColumn},${this.changesSortDirection}`).subscribe({
       next: response => {
         this.changes = response.content;
         this.changesCurrentPage = response.number + 1;
@@ -129,5 +141,17 @@ export class BinnacleComponent implements OnInit {
     this.selectedResult = "";
     this.currentPage = 1;
     this.loadLogs();
+  }
+
+  sortChangesBy(column: string): void {
+    if (this.changesSortColumn === column) {
+      this.changesSortDirection = this.changesSortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.changesSortColumn = column;
+      this.changesSortDirection = 'asc';
+    }
+
+    this.changesCurrentPage = 1;
+    this.loadChanges(1);
   }
 }
