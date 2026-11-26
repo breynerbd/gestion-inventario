@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RolePermissionComponent } from './role-permission.component';
+import { RolePermissionsComponent } from './role-permission.component';
 
-describe('RolePermissionComponent', () => {
-  let component: RolePermissionComponent;
-  let fixture: ComponentFixture<RolePermissionComponent>;
+describe('RolePermissionsComponent', () => {
+  let component: RolePermissionsComponent;
+  let fixture: ComponentFixture<RolePermissionsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RolePermissionComponent]
+      imports: [RolePermissionsComponent]
     })
       .compileComponents();
 
-    fixture = TestBed.createComponent(RolePermissionComponent);
+    fixture = TestBed.createComponent(RolePermissionsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
