@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,6 +24,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import com.inventorymanagement.backend.domain.entity.User;
 import com.inventorymanagement.backend.application.dto.category.CategoryCreateDTO;
 import com.inventorymanagement.backend.application.dto.category.CategoryResponseDTO;
 import com.inventorymanagement.backend.application.dto.category.CategoryUpdateDTO;
@@ -50,6 +52,12 @@ class CategoryServiceTest {
 
     @InjectMocks 
     private CategoryService service;
+
+    @Mock
+    private CurrentUserService currentUserService;
+
+    @Mock
+    private AuditLogService auditLogService;
 
     private Category category;
     private CategoryResponseDTO response;
@@ -83,6 +91,13 @@ class CategoryServiceTest {
         updateDTO = new CategoryUpdateDTO();
         updateDTO.setCategoryName("Bebidas Frias");
         updateDTO.setDescription("Productos de bebidas frias");
+
+        User currentUser = new User();
+        currentUser.setUserId(1L);
+        currentUser.setUsername("admin");
+        currentUser.setStatus(User.Status.ACTIVO);
+
+        lenient().when(currentUserService.getCurrentUser()).thenReturn(currentUser);
     }
 
     @Test 

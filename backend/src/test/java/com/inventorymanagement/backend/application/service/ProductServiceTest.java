@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import com.inventorymanagement.backend.domain.entity.User;
 import com.inventorymanagement.backend.application.dto.product.ProductCreateDTO;
 import com.inventorymanagement.backend.application.dto.product.ProductResponseDTO;
 import com.inventorymanagement.backend.application.dto.product.ProductUpdateDTO;
@@ -58,6 +60,12 @@ class ProductServiceTest {
 
     @InjectMocks 
     private ProductService service;
+
+    @Mock
+    private CurrentUserService currentUserService;
+
+    @Mock
+    private AuditLogService auditLogService;
 
     private Product product;
     private Category category;
@@ -138,6 +146,13 @@ class ProductServiceTest {
         update.setCategoryId(1L);
         update.setSupplierId(1L);
         update.setUnitOfMeasure(Product.UnitOfMeasure.UNIDAD);
+
+        User currentUser = new User();
+        currentUser.setUserId(1L);
+        currentUser.setUsername("admin");
+        currentUser.setStatus(User.Status.ACTIVO);
+
+        lenient().when(currentUserService.getCurrentUser()).thenReturn(currentUser);
     }
 
     @Test

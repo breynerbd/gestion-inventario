@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import com.inventorymanagement.backend.domain.entity.User;
 import com.inventorymanagement.backend.application.dto.supplier.SupplierCreateDTO;
 import com.inventorymanagement.backend.application.dto.supplier.SupplierResponseDTO;
 import com.inventorymanagement.backend.application.dto.supplier.SupplierUpdateDTO;
@@ -50,6 +52,12 @@ class SupplierServiceTest {
 
     @InjectMocks
     private SupplierService service;
+
+    @Mock
+    private CurrentUserService currentUserService;
+
+    @Mock
+    private AuditLogService auditLogService;
 
     private Supplier supplier;
     private SupplierResponseDTO response;
@@ -87,6 +95,13 @@ class SupplierServiceTest {
         updateDTO.setPhone("21475869");
         updateDTO.setEmail("distribuidora@gmail.com");
         updateDTO.setAddress("Mixco");
+
+        User currentUser = new User();
+        currentUser.setUserId(1L);
+        currentUser.setUsername("admin");
+        currentUser.setStatus(User.Status.ACTIVO);
+
+        lenient().when(currentUserService.getCurrentUser()).thenReturn(currentUser);
     }
 
     @Test

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
+import com.inventorymanagement.backend.application.service.RolePermissionService;
 import com.inventorymanagement.backend.domain.entity.Role;
 import com.inventorymanagement.backend.domain.entity.User;
 import com.inventorymanagement.backend.infrastructure.persistence.repository.UserRepository;
@@ -25,6 +27,9 @@ class CustomUserDetailsServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private RolePermissionService rolePermissionService;
 
     @InjectMocks
     private CustomUserDetailsService service;
@@ -41,11 +46,19 @@ class CustomUserDetailsServiceTest {
         user.setEmail("breyner@gmail.com");
         user.setPassword("password");
         user.setRole(role);
+
+        role.setRoleId(1L);
+        role.setStatus(Role.Status.ACTIVO);
+
+        user.setStatus(User.Status.ACTIVO);
+        user.setMustChangePassword(false);
     }
 
     @Test
     void loadUserByUsername() {
         when(userRepository.findByEmail("breyner@gmail.com")).thenReturn(Optional.of(user));
+
+        when(rolePermissionService.findAllRolePermissions(1L)).thenReturn(List.of());
 
         UserDetails result = service.loadUserByUsername("breyner@gmail.com");
 

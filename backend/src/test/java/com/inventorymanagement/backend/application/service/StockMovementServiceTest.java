@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -55,6 +56,12 @@ class StockMovementServiceTest {
 
     @InjectMocks
     private StockMovementService service;
+
+    @Mock
+    private CurrentUserService currentUserService;
+
+    @Mock
+    private AuditLogService auditLogService;
 
     private StockMovement movement;
     private Product product;
@@ -122,6 +129,13 @@ class StockMovementServiceTest {
         updateDTO.setQuantity(15);
         updateDTO.setReferenceDocument("MOV002");
         updateDTO.setReason("Actualizacion de compra");
+
+        User currentUser = new User();
+        currentUser.setUserId(1L);
+        currentUser.setUsername("admin");
+        currentUser.setStatus(User.Status.ACTIVO);
+
+        lenient().when(currentUserService.getCurrentUser()).thenReturn(currentUser);
     }
 
     @Test
