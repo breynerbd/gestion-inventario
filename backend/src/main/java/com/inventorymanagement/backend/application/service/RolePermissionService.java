@@ -37,6 +37,7 @@ public class RolePermissionService {
     private final RolePermissionMapper rolPermisoMapper;
     private static final ZoneId ZONE_ID = ZoneId.of("America/Guatemala");
     private static final String NOT_EXIST = " no existe";
+    private static final String PERMISSION = "permission";
 
     private static final String LOGGER_NOT_FOUND = "No se encontro el rol: {}";
     private static final Logger LOGGER = LoggerFactory.getLogger(RolePermissionService.class);
@@ -117,10 +118,10 @@ public class RolePermissionService {
 
             specification = specification.and((root, query, cb) ->
                     cb.or(
-                            cb.like(((JpaExpression<Long>) root.get("permission").<Long>get("permissionId")).cast(String.class),pattern),
-                            cb.like(cb.lower(root.get("permission").get("permissionCode")), pattern),
-                            cb.like(cb.lower(root.get("permission").get("permissionName")), pattern),
-                            cb.like(cb.lower(root.get("permission").get("module")), pattern)
+                            cb.like(((JpaExpression<Long>) root.get(PERMISSION).<Long>get("permissionId")).cast(String.class),pattern),
+                            cb.like(cb.lower(root.get(PERMISSION).get("permissionCode")), pattern),
+                            cb.like(cb.lower(root.get(PERMISSION).get("permissionName")), pattern),
+                            cb.like(cb.lower(root.get(PERMISSION).get("module")), pattern)
                     )
             );
         }

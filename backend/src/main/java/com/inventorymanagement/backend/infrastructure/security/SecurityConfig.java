@@ -35,6 +35,10 @@ public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
     private static final String ADMINISTRADOR = "ADMINISTRADOR";
+    private static final String LISTAR_ROLES = "LISTAR_ROLES";
+    private static final String VER_REPORTES = "VER_REPORTES";
+    private static final String ASIGNAR_PERMISOS = "ASIGNAR_PERMISOS";
+
     private static final String SUPERVISOR = "SUPERVISOR";
     private static final String OPERADOR = "OPERADOR";
     private static final String CATEGORIES_PATH = "/api/categories/**";
@@ -131,17 +135,17 @@ public class SecurityConfig {
 
                 .requestMatchers(GET, "/api/roles")
                 .access(AuthorizationManagers.anyOf(
-                        requiresOperation("LISTAR_ROLES"),
+                                requiresOperation(LISTAR_ROLES,
                         requiresOperation("CREAR_USUARIO"),
                         requiresOperation("EDITAR_USUARIO"),
-                        requiresOperation("ASIGNAR_PERMISOS")
+                        requiresOperation(ASIGNAR_PERMISOS)
                 ))
 
                 .requestMatchers(GET, "/api/roles/paged")
-                .access(requiresOperation("LISTAR_ROLES"))
+                .access(requiresOperation(LISTAR_ROLES)
 
                 .requestMatchers(GET, "/api/roles/{roleId:[0-9]+}")
-                .access(requiresOperation("LISTAR_ROLES"))
+                .access(requiresOperation(LISTAR_ROLES)
 
                 .requestMatchers(POST, "/api/roles")
                 .access(requiresOperation("CREAR_ROL"))
@@ -153,15 +157,15 @@ public class SecurityConfig {
                 .access(requiresOperation("INACTIVAR_ROL"))
 
                 .requestMatchers(GET, "/api/roles/{roleId}/permissions", "/api/roles/{roleId}/permissions/paged")
-                .access(requiresOperation("ASIGNAR_PERMISOS"))
+                .access(requiresOperation(ASIGNAR_PERMISOS))
 
                 .requestMatchers(PUT, "/api/roles/{roleId}/permissions")
-                .access(requiresOperation("ASIGNAR_PERMISOS"))
+                .access(requiresOperation(ASIGNAR_PERMISOS))
 
                 .requestMatchers(GET, "/api/permissions")
                 .access(AuthorizationManagers.anyOf(
                         AuthorityAuthorizationManager.hasRole(ADMINISTRADOR),
-                        requiresOperation("ASIGNAR_PERMISOS")
+                        requiresOperation(ASIGNAR_PERMISOS)
                 ))
 
                 .requestMatchers("/api/permissions/**")
@@ -180,7 +184,7 @@ public class SecurityConfig {
                 .access(requiresOperation("INACTIVAR_CATEGORIA"))
 
                 .requestMatchers(GET, "/api/suppliers/active-suppliers")
-                .access(requiresOperation("VER_REPORTES"))
+                .access(requiresOperation(VER_REPORTES))
 
                 .requestMatchers(GET, "/api/suppliers", "/api/suppliers/{supplierId:[0-9]+}")
                 .access(requiresOperation("LISTAR_PROVEEDORES"))
@@ -200,7 +204,7 @@ public class SecurityConfig {
                         "/api/products/active-products",
                         "/api/products/inventory-value",
                         "/api/products/inventory-investment")
-                .access(requiresOperation("VER_REPORTES"))
+                .access(requiresOperation(VER_REPORTES))
 
                 .requestMatchers(GET, "/api/products", "/api/products/{productId:[0-9]+}")
                 .access(requiresOperation("LISTAR_PRODUCTOS"))
@@ -218,7 +222,7 @@ public class SecurityConfig {
                         "/api/movements/summary",
                         "/api/movements/movements-value",
                         "/api/movements/products-movement")
-                .access(requiresOperation("VER_REPORTES"))
+                .access(requiresOperation(VER_REPORTES))
 
                 .requestMatchers(GET, "/api/movements", "/api/movements/{movementId:[0-9]+}")
                 .access(requiresOperation("LISTAR_MOVIMIENTOS"))

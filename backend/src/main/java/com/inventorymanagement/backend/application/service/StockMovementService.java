@@ -161,11 +161,7 @@ public class StockMovementService {
         for (StockMovement movement : movements) {
             LocalDate date = movement.getMovementDate().toLocalDate();
 
-            if (startDate != null && date.isBefore(startDate)) {
-                continue;
-            }
-
-            if (endDate != null && date.isAfter(endDate)) {
+            if ((startDate != null && date.isBefore(startDate)) || (endDate != null && date.isAfter(endDate))) {
                 continue;
             }
 
