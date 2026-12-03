@@ -8,6 +8,7 @@ class BackendApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// Se verifica que el contexto de Spring Boot se cargue correctamente
 	}
 
 }
