@@ -1,3 +1,5 @@
+/// <reference types="jasmine" />
+
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '../../features/auth/services/auth.service';
 import { operationGuard } from './operation.guard';

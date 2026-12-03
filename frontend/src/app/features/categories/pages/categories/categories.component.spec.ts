@@ -1,3 +1,5 @@
+/// <reference types="jasmine" />
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryService } from '../../services/category.service';
 import { RoleAuthService } from '../../../../core/services/role-auth.service';
