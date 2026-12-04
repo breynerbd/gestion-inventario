@@ -21,7 +21,7 @@ public class SupplierUpdateDTO {
 
     @NotBlank(message = "El número de documento es obligatorio")
     @Size(max = 20, message = "El número de documento no puede superar los 20 caracteres")
-    @Pattern(regexp = "^[0-9]+$", message = "El número de documento solo puede contener dígitos")
+    @Pattern(regexp = "^\\d+$", message = "El número de documento solo puede contener dígitos")
     private String documentNumber;
 
     @NotBlank(message = "La razón social es obligatoria")
