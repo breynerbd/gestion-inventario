@@ -155,7 +155,7 @@ describe('UsersComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     const rows = element.querySelectorAll('tbody tr');
 
-    expect(rows.length).toHaveSize(1);
+    expect(rows).toHaveSize(1);
     expect(rows[0].textContent).toContain('Herlin');
     expect(rows[0].textContent).toContain('herlin@gmail.com');
     expect(rows[0].textContent).toContain('ASISTENTE');

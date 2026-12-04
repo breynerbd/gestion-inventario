@@ -128,7 +128,7 @@ describe('SuppliersComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     const rows = element.querySelectorAll('.suppliers-table tbody tr');
 
-    expect(rows.length).toHaveSize(1);
+    expect(rows).toHaveSize(1);
     expect(rows[0].textContent).toContain('PROV001');
     expect(rows[0].textContent).toContain('Distribuidora Central');
     expect(rows[0].textContent).toContain('ventas@example.com');
