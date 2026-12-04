@@ -90,7 +90,7 @@
   <section class="audit-section">
       <h2>Historial de cambios</h2>
       @if(changesLoading) {
-        <p role="status">Cargando...</p>
+        <output>Cargando...</output>
       } @else if(changesErrorMessage) {
         <p class="error-message">{{changesErrorMessage}}</p>
       } @else {

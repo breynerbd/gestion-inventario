@@ -85,7 +85,7 @@ describe('DashboardComponent', () => {
   });
 
   it('debe ocultar las opciones del menú sin permisos', () => {
-    expect(fixture.nativeElement.querySelectorAll('.menu a').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('.menu a').length).toHaveSize(0);
   });
 
   [
@@ -140,7 +140,7 @@ describe('DashboardComponent', () => {
       const links: NodeListOf<HTMLAnchorElement> =
         fixture.nativeElement.querySelectorAll('.menu a');
 
-      expect(links.length).toBe(1);
+      expect(links.length).toHaveSize(1);
       expect(links[0].textContent?.trim()).toBe(label);
       expect(links[0].getAttribute('href')).toBe(route);
     });
@@ -153,7 +153,7 @@ describe('DashboardComponent', () => {
     const links: NodeListOf<HTMLAnchorElement> =
       fixture.nativeElement.querySelectorAll('.menu a');
 
-    expect(links.length).toBe(2);
+    expect(links.length).toHaveSize(2);
     expect(links[0].textContent?.trim()).toBe('Permisos');
     expect(links[0].getAttribute('href')).toBe('/dashboard/permissions');
     expect(links[1].textContent?.trim()).toBe('Bitácora');

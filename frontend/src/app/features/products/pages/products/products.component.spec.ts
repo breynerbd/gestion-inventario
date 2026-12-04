@@ -179,7 +179,7 @@ describe('ProductsComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     const rows = element.querySelectorAll('.products-table tbody tr');
 
-    expect(rows.length).toBe(1);
+    expect(rows.length).toHaveSize(1);
     expect(rows[0].textContent).toContain('PROD001');
     expect(rows[0].textContent).toContain('Leche');
     expect(element.querySelector('.empty-products')).toBeNull();

@@ -5,9 +5,9 @@
         <p class="subtitle">Inicia sesión para continuar</p>
 
         @if (successMessage) {
-          <p class="success-message" role="status">
+          <output class="success-message">
             {{ successMessage }}
-          </p>
+          </output>
         }
 
         <form (ngSubmit)="login()">

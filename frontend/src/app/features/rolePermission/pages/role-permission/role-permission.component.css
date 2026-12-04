@@ -243,6 +243,7 @@
     overflow-y: auto;
     min-height: 0;
     padding-right: 5px;
+    column-gap: 24px;
 }
 
 .permission-transfer {
@@ -323,10 +324,6 @@
 .permission-controls button:disabled {
     background-color: #9caeb4;
     cursor: not-allowed;
-}
-
-.permissions-selection {
-  column-gap: 24px;
 }
 
 .permission-controls.search-container input {
@@ -431,14 +428,9 @@
     }
 
     .permission-form-container {
-        width: 55%;
-        max-width: 420px;
-        padding: 18px;
-    }
-
-    .permission-form-container {
       width: 100%;
       max-width: 680px;
+      padding: 18px;
     }
 
     .permission-form-container h2 {
@@ -504,6 +496,8 @@
 
   .permission-controls button {
     white-space: normal;
+    padding: 7px 14px;
+    font-size: 9px;
   }
 
     .permissions-filters {
@@ -573,7 +567,7 @@
 
     .permission-form-container {
         width: 100%;
-        max-width: 320px;
+        max-width: 680px;
         max-height: calc(100dvh - 20px);
         padding: 14px;
         box-sizing: border-box;
@@ -602,20 +596,11 @@
         flex-wrap: wrap;
     }
 
-    .permission-form-container {
-      width: 100%;
-      max-width: 680px;
-    }
-
     .form-actions button {
         padding: 7px 14px;
         font-size: 9px;
     }
 
-    .permission-controls button {
-        padding: 7px 14px;
-        font-size: 9px;
-    }
 }
 
 @media (max-width: 480px) {

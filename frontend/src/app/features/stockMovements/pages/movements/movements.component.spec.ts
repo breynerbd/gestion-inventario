@@ -202,7 +202,7 @@ describe('MovementsComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     const rows = element.querySelectorAll('.movements-table tbody tr');
 
-    expect(rows.length).toBe(1);
+    expect(rows.length).toHaveSize(1);
     expect(rows[0].textContent).toContain('ENTRADA');
     expect(rows[0].textContent).toContain('Herlin');
     expect(element.querySelector('.empty-movements')).toBeNull();

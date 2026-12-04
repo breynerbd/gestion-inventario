@@ -117,7 +117,7 @@ export class AuthService {
         return null;
       }
 
-      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const base64 = payload.replaceAll('-', '+').replaceAll('_', '/');
       const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
 
       const claims = JSON.parse(atob(padded));

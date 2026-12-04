@@ -299,13 +299,13 @@ describe('DashboardHomeComponent', () => {
     enableReports();
 
     expect(component.totalAlertPages).toBe(2);
-    expect(fixture.nativeElement.querySelectorAll('.alert-card').length).toBe(8);
+    expect(fixture.nativeElement.querySelectorAll('.alert-card').length).toHaveSize(8);
 
     component.changeAlertPage(2);
     fixture.detectChanges();
 
     expect(component.paginatedLowStockProducts).toEqual([alerts[8]]);
-    expect(fixture.nativeElement.querySelectorAll('.alert-card').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('.alert-card').length).toHaveSize(1);
     expect(fixture.nativeElement.querySelector('.alert-card').textContent).toContain('Producto 9');
   });
 
@@ -538,7 +538,7 @@ describe('DashboardHomeComponent', () => {
     component.onStockFilterChange();
 
     expect(chartAt(0).data.labels).toEqual(['Pan']);
-    expect(component.lowStockProductsList.length).toBe(3);
+    expect(component.lowStockProductsList.length).toHaveSize(3);
   });
 
   it('debe conservar en el selector las categorías activas presentes en el resumen', () => {

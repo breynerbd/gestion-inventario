@@ -137,7 +137,7 @@ describe('CategoriesComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     const rows = element.querySelectorAll('tbody tr');
 
-    expect(rows.length).toBe(1);
+    expect(rows).toHaveSize(1);
     expect(rows[0].textContent).toContain('CAT001');
     expect(rows[0].textContent).toContain('Lacteos');
     expect(element.querySelector('.empty-categories')).toBeNull();

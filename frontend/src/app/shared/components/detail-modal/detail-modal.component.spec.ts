@@ -50,7 +50,7 @@ describe('DetailModalComponent', () => {
     const fields: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.detail-field');
 
-    expect(fields.length).toBe(2);
+    expect(fields.length).toHaveSize(2);
     expect(fields[0].querySelector('.detail-field-label')?.textContent).toContain('Producto');
     expect(fields[0].querySelector('.detail-field-value')?.textContent).toContain('Leche');
     expect(fields[1].querySelector('.detail-field-value')?.textContent).toContain('12');
@@ -95,7 +95,7 @@ describe('DetailModalComponent', () => {
     const fields: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.detail-field');
 
-    expect(fields.length).toBe(3);
+    expect(fields.length).toHaveSize(3);
 
     fields.forEach(field => {
       expect(field.classList.contains('full-width')).toBeTrue();
