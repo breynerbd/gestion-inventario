@@ -135,17 +135,17 @@ public class SecurityConfig {
 
                 .requestMatchers(GET, "/api/roles")
                 .access(AuthorizationManagers.anyOf(
-                                requiresOperation(LISTAR_ROLES,
+                        requiresOperation(LISTAR_ROLES),
                         requiresOperation("CREAR_USUARIO"),
                         requiresOperation("EDITAR_USUARIO"),
                         requiresOperation(ASIGNAR_PERMISOS)
                 ))
 
                 .requestMatchers(GET, "/api/roles/paged")
-                .access(requiresOperation(LISTAR_ROLES)
+                .access(requiresOperation(LISTAR_ROLES))
 
                 .requestMatchers(GET, "/api/roles/{roleId:[0-9]+}")
-                .access(requiresOperation(LISTAR_ROLES)
+                .access(requiresOperation(LISTAR_ROLES))
 
                 .requestMatchers(POST, "/api/roles")
                 .access(requiresOperation("CREAR_ROL"))
