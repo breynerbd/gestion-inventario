@@ -39,12 +39,6 @@ public class SecurityConfig {
     private static final String VER_REPORTES = "VER_REPORTES";
     private static final String ASIGNAR_PERMISOS = "ASIGNAR_PERMISOS";
 
-    private static final String SUPERVISOR = "SUPERVISOR";
-    private static final String OPERADOR = "OPERADOR";
-    private static final String CATEGORIES_PATH = "/api/categories/**";
-    private static final String SUPPLIERS_PATH = "/api/suppliers/**";
-    private static final String PRODUCTS_PATH = "/api/products/**";
-    private static final String MOVEMENTS_PATH = "/api/movements/**";
     private final OperationPermissionRepository operationPermissionRepository;
 
     private AuthorizationManager<RequestAuthorizationContext> requiresOperation(
