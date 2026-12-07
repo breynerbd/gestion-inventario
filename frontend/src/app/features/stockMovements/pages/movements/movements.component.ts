@@ -17,6 +17,7 @@ import { lucideBan, lucideCircleCheck, lucidePencil, lucidePlus, lucideChevronLe
 import { DetailModalComponent } from "../../../../shared/components/detail-modal/detail-modal.component";
 import { DetailField } from "../../../../shared/models/detail-field";
 import { AuthService } from '../../../auth/services/auth.service';
+import { EMPTY, expand, reduce } from 'rxjs';
 
 @Component({
   selector: "app-movements",
@@ -130,13 +131,28 @@ export class MovementsComponent implements OnInit {
       this.selectedProductId = 0;
       return;
     }
-    this.productService.getProducts({page: 0, size: 100}).subscribe({
-      next: (response) => {
-        this.products = response.content.filter(product => product.status === "ACTIVO");
+
+    this.productService.getProducts({ page: 0, size: 100 }).pipe(
+      expand(response =>
+        response.last ? EMPTY : this.productService.getProducts({
+            page: response.number + 1,
+            size: response.size
+          })
+      ),
+      reduce(
+        (products, response) => [
+          ...products,
+          ...response.content.filter(product => product.status === 'ACTIVO')
+        ],
+        [] as ProductResponse[]
+      )
+    ).subscribe({
+      next: products => {
+        this.products = products;
       },
-      error: (error) => {
+      error: error => {
         console.error(error);
-        this.errorMessage = "No se pudieron cargar los productos";
+        this.errorMessage = 'No se pudieron cargar los productos';
       }
     });
   }

@@ -24,6 +24,7 @@ import { UserService } from '../../../users/services/user.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { DetailModalComponent } from '../../../../shared/components/detail-modal/detail-modal.component';
 import { DetailField } from '../../../../shared/models/detail-field';
+import {EMPTY, expand, reduce} from 'rxjs';
 
 Chart.register(...registerables);
 
@@ -462,16 +463,26 @@ export class DashboardHomeComponent implements AfterViewInit, OnDestroy {
   }
 
   private loadActiveCategories(): void {
-    this.categoryService.getCategories(0, 100).subscribe({
-      next: (response) => {
-        this.categories = response.content.filter(
-          category => category.status === "ACTIVO"
-        );
-
+    this.categoryService.getCategories(0, 100).pipe(
+      expand(response => response.last ? EMPTY : this.categoryService.getCategories(
+            response.number + 1,
+            response.size
+          )
+      ),
+      reduce(
+        (categories, response) => [
+          ...categories,
+          ...response.content.filter(category => category.status === 'ACTIVO')
+        ],
+        [] as CategoryResponse[]
+      )
+    ).subscribe({
+      next: categories => {
+        this.categories = categories;
         this.loadCategoriesWithStock();
       },
-      error: (error) => {
-        console.error("No se pudieron cargar las categorías", error);
+      error: error => {
+        console.error('No se pudieron cargar las categorías', error);
       }
     });
   }

@@ -14,6 +14,7 @@ import { lucideBan, lucideCircleCheck, lucidePencil, lucidePlus, lucideChevronLe
 import { DetailModalComponent } from '../../../../shared/components/detail-modal/detail-modal.component';
 import { DetailField } from '../../../../shared/models/detail-field';
 import { DatePipe } from '@angular/common';
+import { EMPTY, expand, reduce } from 'rxjs';
 
 @Component({
   selector: 'app-products',
@@ -185,25 +186,51 @@ export class ProductsComponent implements OnInit {
   }
 
   loadCategories(): void {
-    this.categoryService.getCategories().subscribe({
-      next: (response) => {
-        this.categories = response.content.filter(category => category.status === "ACTIVO");
+    this.categoryService.getCategories().pipe(
+      expand(response => response.last ? EMPTY : this.categoryService.getCategories(
+            response.number + 1,
+            response.size
+          )
+      ),
+      reduce(
+        (categories, response) => [
+          ...categories,
+          ...response.content.filter(category => category.status === 'ACTIVO')
+        ],
+        [] as CategoryResponse[]
+      )
+    ).subscribe({
+      next: categories => {
+        this.categories = categories;
       },
-      error: (error) => {
+      error: error => {
         console.error(error);
-        this.errorMessage = "No se pudieron cargar las categorías";
+        this.errorMessage = 'No se pudieron cargar las categorías';
       }
     });
   }
 
   loadSuppliers(): void {
-    this.supplierService.getSuppliers().subscribe({
-      next: (response) => {
-        this.suppliers = response.content.filter(supplier => supplier.status === "ACTIVO");
+    this.supplierService.getSuppliers().pipe(
+      expand(response => response.last ? EMPTY : this.supplierService.getSuppliers(
+            response.number + 1,
+            response.size
+          )
+      ),
+      reduce(
+        (suppliers, response) => [
+          ...suppliers,
+          ...response.content.filter(supplier => supplier.status === 'ACTIVO')
+        ],
+        [] as SupplierResponse[]
+      )
+    ).subscribe({
+      next: suppliers => {
+        this.suppliers = suppliers;
       },
-      error: (error) => {
+      error: error => {
         console.error(error);
-        this.errorMessage = "No se pudieron cargar los proveedores";
+        this.errorMessage = 'No se pudieron cargar los proveedores';
       }
     });
   }
